@@ -1,6 +1,5 @@
 
 
-
 -- top users
 select data->>'lastUpdate', data->>'displayName', * from account
 where cast(data->>'lastUpdate' as timestamp) > current_date - interval '90' day

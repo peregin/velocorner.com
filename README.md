@@ -48,6 +48,15 @@ Follows the infrastructure as code approach.
 [Local backend setup](doc/setup.md) · [Frontend development](web-frontend/README.md)
 
 ## Code
+### Dependency updates
+
+[Renovate](https://docs.renovatebot.com/) is configured in [renovate.json](renovate.json).
+To activate it, install the [Renovate GitHub App](https://github.com/apps/renovate) for
+`peregin/velocorner.com` and merge the configuration into the default branch.
+Updates are opened as pull requests for review; automerge is disabled by default.
+The configuration preserves the dependency exclusions in `.scala-steward.conf`.
+If Scala Steward is still active, disable it for this repository to avoid duplicate Scala update PRs.
+
 Some useful plugins
 ```shell
 sbt unusedCode
