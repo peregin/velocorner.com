@@ -18,7 +18,7 @@ object Dependencies {
   val jwtVersion = "12.0.0"
   val squantsVersion = "1.8.3"
   val sparkVersion = "4.3.0"
-  val smileVersion = "7.3.0"
+  val smileVersion = "7.4.0"
   val circeVersion = "0.14.17"
   val scalacacheVersion = "0.28.0"
   val jsoupVersion = "1.24.1"
