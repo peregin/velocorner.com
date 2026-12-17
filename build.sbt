@@ -55,7 +55,7 @@ val scalaTest = "org.scalatest" %% "scalatest" % Dependencies.scalaTestVersion %
 
 def logging = Seq(
   "ch.qos.logback" % "logback-classic" % Dependencies.logbackVersion,
-  "com.typesafe.scala-logging" %% "scala-logging" % "3.9.6",
+  "com.typesafe.scala-logging" %% "scala-logging" % "4.0.0",
   "org.codehaus.janino" % "janino" % "3.1.12", // conditional logback processing
   "com.github.loki4j" % "loki-logback-appender" % Dependencies.lokiLogbackVersion
 )
