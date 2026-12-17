@@ -1,0 +1,8 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "ignoreDeps": [
+    "com.orientechnologies:orientdb-client",
+    "com.google.inject:guice"
+  ]
+}

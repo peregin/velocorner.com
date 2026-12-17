@@ -1,4 +1,5 @@
 import { Box, Container, Grid, GridItem, VStack, HStack, Text, Link, Flex, Image, Badge } from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
 import instagram from 'super-tiny-icons/images/svg/instagram.svg'
 import github from 'super-tiny-icons/images/svg/github.svg'
 import strava from 'super-tiny-icons/images/svg/strava.svg'
@@ -9,7 +10,30 @@ import facebook from 'super-tiny-icons/images/svg/facebook.svg'
 import Social from './Social';
 import { LuHeart } from 'react-icons/lu';
 
+const statusPageUrl = 'https://velocorner.statuspage.io';
+
 export default function Footer() {
+  const [status, setStatus] = useState<{ indicator: string; description: string } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${statusPageUrl}/api/v2/status.json`, { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        const status = data?.status;
+        if (!controller.signal.aborted && typeof status?.indicator === 'string' &&
+            typeof status.description === 'string' && status.description.trim()) {
+          setStatus(status);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const indicator = status?.indicator;
+  const statusColor = indicator === 'none' ? 'green.400'
+    : indicator === 'major' || indicator === 'critical' ? 'red.400' : 'orange.400';
+
   return (
     <Box as="footer" id="about" py={4}>
       <Container maxW="container.xl">
@@ -96,6 +120,10 @@ export default function Footer() {
               <Text color="gray.400" fontSize="sm">
                 © 2015 - {new Date().getFullYear()} Velocorner. All rights reserved.
               </Text>
+              <Link href={statusPageUrl} gap={2} fontSize="sm" color="gray.300" _hover={{ color: 'white' }}>
+                {status && <Box as="span" aria-hidden="true" boxSize={2} flexShrink={0} borderRadius="full" bg={statusColor} />}
+                {status?.description ?? 'System status'}
+              </Link>
               <HStack gap={2} fontSize="sm" color="gray.400">
                 <Text>Made with</Text>
                 <LuHeart size={16} color="#ef4444" fill="#ef4444" />
