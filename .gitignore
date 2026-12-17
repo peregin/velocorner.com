@@ -48,11 +48,11 @@ yarn-debug.log*
 yarn-error.log*
 /public
 # deployment, circleci
-/script/deploy_key
+/backend/script/deploy_key
 # web-front
 node_modules
 package-lock.json
-!crawler-service/playwright/package-lock.json
+!backend/crawler-service/playwright/package-lock.json
 .pnp
 */.certs
 # testing

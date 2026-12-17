@@ -4,9 +4,9 @@
     {
       "label": "Start backend (web-app)",
       "type": "shell",
-      "command": "set -a && source \"${workspaceFolder}/local.env\" && set +a && exec sbt \"project web-app\" run",
+      "command": "set -a && source \"${workspaceFolder}/backend/local.env\" && set +a && exec sbt \"project web-app\" run",
       "options": {
-        "cwd": "${workspaceFolder}",
+        "cwd": "${workspaceFolder}/backend",
         "shell": {
           "executable": "/bin/zsh",
           "args": [

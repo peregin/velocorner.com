@@ -21,7 +21,7 @@ The infrastructure is built following the "Infra as code" principle, the FE is w
 with the `Play Framework` exposing the contract with Swagger.
 Services are communicating via `http` with each other, exploring various languages and technologies:
 - web-app with `Scala` and `Play Framework`, `ZIO`
-- web-frontend with `React`
+- `frontend` (was web-frontend) with `React`
 - crawler-service with `Scala`, `http4s`, `cats-effect` (Typelevel stack)
 - exchange-rate-service with `Rust` (has been extracted in a separate repository)
 - data-provider with various database support `postgresql`, `orientdb`, `rethinkdb`, etc
@@ -43,9 +43,17 @@ Visit the page at [http://velocorner.com](http://velocorner.com), I'd love to he
 Follows the infrastructure as code approach.
 ![Infrastructure](https://raw.github.com/peregin/velocorner.com/master/doc/graphics/infra.png "Infrastructure")
 
+## Repository layout
+
+- `backend/` — the sbt build: `web-app` (Play API), `data-provider`, `data-search`, `data-analytics`, and `crawler-service`
+- `frontend/` — the React/Vite web application
+- `doc/` — setup notes and diagrams
+- `backend/statuspage-service` — Go status page service
+- `.circleci/` — path-filtered CI that only builds changed components
+
 ## Local Setup
 
-[Local backend setup](doc/setup.md) · [Frontend development](web-frontend/README.md)
+[Local backend setup](doc/setup.md) · [Frontend development](frontend/README.md)
 
 ## Code
 ### Dependency updates

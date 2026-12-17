@@ -60,7 +60,7 @@ The frontend communicates with the Scala Play backend through a comprehensive AP
 
 ### Installation
 
-Run from `web-frontend/`.
+Run from `frontend/`.
 
 ```bash
 npm ci

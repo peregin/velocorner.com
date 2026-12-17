@@ -6,7 +6,7 @@
       "request": "launch",
       "name": "Main",
       "mainClass": "velocorner.crawler.Main",
-      "buildTarget": "file:/Users/levi/dev/velocorner.com/crawler-service/?id=crawler-service",
+      "buildTarget": "file:/Users/levi/dev/velocorner.com/backend/crawler-service/?id=crawler-service",
       "args": [],
       "jvmOptions": [],
       "env": {}
@@ -16,7 +16,7 @@
       "request": "launch",
       "name": "CrawlerApp",
       "mainClass": "velocorner.crawler.manual.CrawlerApp",
-      "buildTarget": "file:/Users/levi/dev/velocorner.com/crawler-service/?id=crawler-service-test",
+      "buildTarget": "file:/Users/levi/dev/velocorner.com/backend/crawler-service/?id=crawler-service-test",
       "args": [],
       "jvmOptions": [],
       "env": {}

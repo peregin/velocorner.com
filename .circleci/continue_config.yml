@@ -1,0 +1,146 @@
+version: 2.1
+
+parameters:
+  run_backend:
+    type: boolean
+    default: false
+  run_frontend:
+    type: boolean
+    default: false
+
+defaults:
+  working_directory: ~/project
+
+master_filter: &master_filter
+  branches:
+    only: master
+
+executors:
+  ci-be-db:
+    docker:
+      - image: peregin/circleci:latest
+        user: circleci
+      - image: postgres:16
+        environment:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: postgres
+    environment:
+      JVM_OPTS: -Xmx3072m
+  ci-fe:
+    docker:
+      - image: cimg/node:24.24.0
+  ci-min:
+    docker:
+      - image: cimg/base:2026.11
+
+commands:
+  trust_github_host_key:
+    steps:
+      - run:
+          name: trust github host key
+          command: |
+            mkdir -p ~/.ssh
+            ssh-keyscan -H github.com >> ~/.ssh/known_hosts
+
+  dockerhub_login:
+    steps:
+      - run:
+          name: dockerhub login
+          command: |
+            : "${DOCKERHUB_PASSWORD:?DOCKERHUB_PASSWORD must be set in the peregin CircleCI context}"
+            printf '%s\n' "$DOCKERHUB_PASSWORD" | docker login --username peregin --password-stdin docker.io
+
+jobs:
+  build-backend:
+    executor: ci-be-db
+    steps:
+      - checkout:
+          method: blobless
+      - run: .circleci/cachekey.sh checksums.txt
+      - restore_cache:
+          key: v1-{{ checksum "checksums.txt" }}
+      - run:
+          name: compile backend
+          command: cd backend && sbt Compile/compile
+      - run:
+          name: test backend
+          command: cd backend && sbt Test/test
+      - save_cache:
+          key: v1-{{ checksum "checksums.txt" }}
+          paths:
+            - ~/.sbt
+            - ~/.sbt/launchers
+            - ~/.cache/coursier
+      - when:
+          condition:
+            equal: [ master, << pipeline.git.branch >> ]
+          steps:
+            - trust_github_host_key
+            - setup_remote_docker
+            - dockerhub_login
+            - run:
+                name: generate swagger.json
+                command: cd backend && sbt "web-app/swagger"
+            - run:
+                name: build fat jar
+                command: cd backend && sbt "web-app/assembly"
+            - run:
+                name: deploy backend
+                command: cd backend && ./web-app/deploy.sh
+
+  build-frontend:
+    executor: ci-fe
+    steps:
+      - checkout:
+          method: blobless
+      - run:
+          name: install frontend dependencies
+          command: cd frontend && npm install --no-audit --no-fund
+      - run:
+          name: test frontend
+          command: cd frontend && npm test
+      - run:
+          name: build frontend
+          command: cd frontend && npm run build
+      - when:
+          condition:
+            equal: [ master, << pipeline.git.branch >> ]
+          steps:
+            - trust_github_host_key
+            - setup_remote_docker
+            - dockerhub_login
+            - run:
+                name: deploy frontend
+                command: cd frontend && ./deploy.sh
+                no_output_timeout: 30m
+
+  restart-stack:
+    executor: ci-min
+    resource_class: small
+    steps:
+      - run: ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$DEPLOYER_USER"@velocorner.com '/opt/velocorner/deploy.sh'
+
+workflows:
+  backend:
+    when: << pipeline.parameters.run_backend >>
+    jobs:
+      - build-backend:
+          context: peregin
+      - restart-stack:
+          context: peregin
+          requires:
+            - build-backend
+          filters: *master_filter
+
+  frontend:
+    when: << pipeline.parameters.run_frontend >>
+    jobs:
+      - build-frontend:
+          context: peregin
+      - restart-stack:
+          name: restart-stack-frontend
+          context: peregin
+          requires:
+            - build-frontend
+          filters: *master_filter

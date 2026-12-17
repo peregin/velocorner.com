@@ -1,6 +1,6 @@
 # How to run the web application
 Use a private configuration file that includes the checked-in `application.conf`
-and supplies the local database and Strava settings. Run from the repository root.
+and supplies the local database and Strava settings. Run from `backend/`.
 
 ```shell script
 sbt -Dconfig.file=/absolute/path/to/local.conf "web-app/run"
