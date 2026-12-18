@@ -16,6 +16,7 @@ import LastActivityRoute3D from "@/components/home/LastActivityRoute3D";
 import WindyMap from "@/components/home/WindyMap";
 import { dashboardCardProps } from "@/components/home/shared";
 import PageMeta from "@/components/PageMeta";
+import Banner from "@/components/Banner";
 
 const showError = (title: string, description: string) => {
   toaster.create({ title, description, type: "error", duration: 5000 });
@@ -181,6 +182,7 @@ const Home = () => {
         canonical="https://velocorner.com/"
       />
       <VStack gap={{ base: 6, md: 8 }} align="stretch">
+        <Banner />
         {!isAuthenticated && (
           <GuestHero authLoading={authLoading} onConnect={connect} demoUnits={demoUnits} />
         )}
