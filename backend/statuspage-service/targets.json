@@ -1,0 +1,9 @@
+[
+  {"name": "Velocorner website", "url": "https://velocorner.com/"},
+  {"name": "Velocorner API", "url": "https://velocorner.com/api/ping", "contains": "\"ok\""},
+  {"name": "Cooperaid website", "url": "https://peregin.com/"},
+  {"name": "Cooperaid API", "url": "https://peregin.com/api/info/health", "contains": "ok"},
+  {"name": "Weather service", "url": "https://weather.velocorner.com/health"},
+  {"name": "Exchange rates", "url": "https://rates.velocorner.com/"},
+  {"name": "Invoice service", "url": "https://invoice.peregin.com/health"}
+]
