@@ -26,7 +26,7 @@ RUN npm run build \
     && rm -rf src
 
 # Production stage with minimal Caddy image
-FROM caddy:2.9-alpine
+FROM caddy:2.11-alpine
 
 # Security updates in single layer
 RUN apk --no-cache upgrade \
