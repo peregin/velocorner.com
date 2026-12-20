@@ -1,4 +1,4 @@
-FROM cimg/openjdk:25.0.1
+FROM cimg/openjdk:25.0.5
 
 LABEL maintainer="hello@peregin.com"
 
