@@ -4,7 +4,7 @@ COPY go.mod ./
 COPY cmd ./cmd
 RUN CGO_ENABLED=0 go build -trimpath -o /status ./cmd/status
 
-FROM alpine:3.23
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates
 COPY --from=build /status /usr/local/bin/status
 COPY targets.json /etc/status/targets.json
