@@ -1,5 +1,5 @@
 # ---- Stage 1: Build a minimal custom JRE on a glibc image
-FROM eclipse-temurin:21-jdk-jammy AS jre-builder
+FROM eclipse-temurin:25-jdk-jammy AS jre-builder
 
 WORKDIR /work
 COPY target/scala-3.9.0/web-app-all.jar /work/app.jar
