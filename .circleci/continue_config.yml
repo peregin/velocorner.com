@@ -20,7 +20,7 @@ executors:
     docker:
       - image: peregin/circleci:latest
         user: circleci
-      - image: postgres:16
+      - image: postgres:19
         environment:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: test
