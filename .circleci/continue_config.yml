@@ -29,7 +29,7 @@ executors:
       JVM_OPTS: -Xmx3072m
   ci-fe:
     docker:
-      - image: cimg/node:24.24.0
+      - image: cimg/node:26.15.1
   ci-min:
     docker:
       - image: cimg/base:2026.11
