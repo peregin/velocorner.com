@@ -18,7 +18,7 @@ RUN jdeps \
     /customjre/bin/java -version
 
 # ---- Stage 2: Install only the Playwright JS dependency
-FROM node:22-bookworm-slim AS playwright-deps
+FROM node:26-bookworm-slim AS playwright-deps
 
 WORKDIR /work/playwright
 COPY playwright/package.json playwright/package-lock.json ./
