@@ -1,5 +1,5 @@
 # ---- Stage 1: Build a minimal custom JRE
-FROM eclipse-temurin:21-jdk-jammy AS jre-builder
+FROM eclipse-temurin:25-jdk-jammy AS jre-builder
 
 WORKDIR /work
 COPY target/scala-3.9.0/crawler-service-all.jar /work/app.jar
