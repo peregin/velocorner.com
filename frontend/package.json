@@ -43,7 +43,7 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "nth-check": "^2.0.1",
+    "nth-check": "^3.0.0",
     "postcss": "^8.4.31",
     "webpack-dev-server": "^4.15.1",
     "ws": "^8.14.2"
