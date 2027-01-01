@@ -1,6 +1,6 @@
 package controllers
 
-import controllers.util.WebMetrics
+import com.typesafe.scalalogging.LazyLogging
 import play.api.{Environment, Mode}
 import play.api.inject.ApplicationLifecycle
 import play.api.libs.json.{JsArray, JsString, Json}
@@ -21,7 +21,7 @@ class ProductsController @Inject() (
     lifecycle: ApplicationLifecycle
 )
     extends AbstractController(components)
-    with WebMetrics {
+    with LazyLogging {
 
   private[controllers] val productFeed = new ProductCrawlerFeed(connectivity.secretConfig, connectivity.materializer)
   private[controllers] val ratesFeed = new ExchangeRatesFeed(connectivity.secretConfig, connectivity.materializer)
@@ -39,26 +39,24 @@ class ProductsController @Inject() (
 
   // route mapped to /api/products/search
   def search(query: String): Action[AnyContent] =
-    Action.async {
-      timedRequest[AnyContent](s"search products for [$query]") { request =>
-        if (query.isBlank) Future(Ok(JsArray()))
-        else {
-          for {
-            products <- productFeed.search(query.trim)
-            // detect country of ip, use weather service -> location/ip endpoint
-            ip = detectIp(request, environment)
-            countryCode2 <- weatherFeed.countryLocation(ip)
-            // detect currency of the country
-            detectedCcy = CountryUtils.code2Currency.getOrElse(countryCode2, "USD")
-            baseCcy = ExchangeRatesFeed.supported.getOrElse(detectedCcy, USD)
-            mc <- ratesFeed.moneyContext()
-            // convert prices into the base currency
-            productsInBaseCcy = products.map { pd =>
-              val price = pd.price.toSquants(using mc).to(baseCcy)(using mc).setScale(2, RoundingMode.HALF_EVEN)
-              pd.copy(price = velocorner.api.Money.fromSquants(baseCcy.apply(price)))
-            }
-          } yield Ok(JsonIo.write(productsInBaseCcy))
-        }
+    Action.async { request =>
+      if (query.isBlank) Future(Ok(JsArray()))
+      else {
+        for {
+          products <- productFeed.search(query.trim)
+          // detect country of ip, use weather service -> location/ip endpoint
+          ip = detectIp(request, environment)
+          countryCode2 <- weatherFeed.countryLocation(ip)
+          // detect currency of the country
+          detectedCcy = CountryUtils.code2Currency.getOrElse(countryCode2, "USD")
+          baseCcy = ExchangeRatesFeed.supported.getOrElse(detectedCcy, USD)
+          mc <- ratesFeed.moneyContext()
+          // convert prices into the base currency
+          productsInBaseCcy = products.map { pd =>
+            val price = pd.price.toSquants(using mc).to(baseCcy)(using mc).setScale(2, RoundingMode.HALF_EVEN)
+            pd.copy(price = velocorner.api.Money.fromSquants(baseCcy.apply(price)))
+          }
+        } yield Ok(JsonIo.write(productsInBaseCcy))
       }
     }
 

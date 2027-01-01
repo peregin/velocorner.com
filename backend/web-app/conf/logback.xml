@@ -39,15 +39,22 @@
         </batch>
     </appender>
 
-    <root level="DEBUG">
-        <appender-ref ref="STDOUT" />
-
-        <if condition='p("log.mode").contains("loki") || p("log.mode").contains("grafana")'>
+    <condition class="ch.qos.logback.core.boolex.ExpressionPropertyCondition">
+        <expression>propertyContains("log.mode", "loki") || propertyContains("log.mode", "grafana")</expression>
+    </condition>
+    <if>
         <then>
-            <appender-ref ref="LOKI" />
+            <root level="DEBUG">
+                <appender-ref ref="STDOUT" />
+                <appender-ref ref="LOKI" />
+            </root>
         </then>
-        </if>
-    </root>
+        <else>
+            <root level="DEBUG">
+                <appender-ref ref="STDOUT" />
+            </root>
+        </else>
+    </if>
 
     <logger name="play.shaded.ahc.org" level="INFO"/>
     <logger name="play.shaded.ahc.io" level="INFO"/>

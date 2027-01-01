@@ -1,6 +1,6 @@
 package controllers
 
-import controllers.util.{ActivityOps, WebMetrics}
+import controllers.util.ActivityOps
 import model.ActivityHistogram
 import org.joda.time.LocalDate
 import play.api.libs.json.Json
@@ -17,8 +17,7 @@ import scala.concurrent.Future
 
 class DemoController @Inject() (val connectivity: ConnectivitySettings, components: ControllerComponents)
     extends AbstractController(components)
-    with ActivityOps
-    with WebMetrics {
+    with ActivityOps {
 
   private val DemoNoStoreHeaders = Seq(
     CACHE_CONTROL -> "no-store, no-cache, must-revalidate, max-age=0",
@@ -31,13 +30,11 @@ class DemoController @Inject() (val connectivity: ConnectivitySettings, componen
 
   // demo ytd data
   // route mapped to /api/demo/statistics/ytd/:action/:activity
-  def ytdStatistics(action: String, activity: String): Action[AnyContent] = Action.async {
-    timedRequest[AnyContent](s"demo ytd data for $action") { implicit request =>
-      val activities = DemoActivityUtils.generate()
-      val now = LocalDate.now()
-      val series = toSumYtdSeries(activities, now, action, Units.Metric)
-      Future(noStore(Ok(Json.obj("status" -> "OK", "series" -> Json.toJson(series)))))
-    }
+  def ytdStatistics(action: String, activity: String): Action[AnyContent] = Action.async { implicit request =>
+    val activities = DemoActivityUtils.generate()
+    val now = LocalDate.now()
+    val series = toSumYtdSeries(activities, now, action, Units.Metric)
+    Future(noStore(Ok(Json.obj("status" -> "OK", "series" -> Json.toJson(series)))))
   }
 
   // demo yearly progress data
@@ -63,22 +60,20 @@ class DemoController @Inject() (val connectivity: ConnectivitySettings, componen
 
   // word cloud titles and descriptions with occurrences
   // route mapped to /api/demo/wordcloud
-  def wordcloud(): Action[AnyContent] = Action.async {
-    timedRequest[AnyContent](s"demo word cloud") { implicit request =>
-      val wcs = DemoActivityUtils
-        .generateTitles(200)
-        .map(_.trim.toLowerCase)
-        .groupBy(identity)
-        .view
-        .mapValues(_.size)
-        .map { case (k, v) => WordCloud(k, v) }
-        .toList
-        .filter(_.weight > 1)
-        .sortBy(_.weight)
-        .reverse
+  def wordcloud(): Action[AnyContent] = Action.async { implicit request =>
+    val wcs = DemoActivityUtils
+      .generateTitles(200)
+      .map(_.trim.toLowerCase)
+      .groupBy(identity)
+      .view
+      .mapValues(_.size)
+      .map { case (k, v) => WordCloud(k, v) }
+      .toList
+      .filter(_.weight > 1)
+      .sortBy(_.weight)
+      .reverse
 
-      Future(noStore(Ok(JsonIo.write(wcs))))
-    }
+    Future(noStore(Ok(JsonIo.write(wcs))))
   }
 
   // route mapped to /api/demo/statistics/histogram/:action/:activity

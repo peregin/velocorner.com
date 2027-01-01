@@ -36,7 +36,7 @@ class ActivityController @Inject() (
   // def mapped to /api/athletes/statistics/profile/:activity
   // current year's progress
   def profile(activity: String, year: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for profile in $activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val storage = connectivity.getStorage
       val ytd = LocalDate.now().withYear(year.toInt)
       logger.info(s"profile from $ytd for $activity")
@@ -70,7 +70,7 @@ class ActivityController @Inject() (
 
   // route mapped to /api/athletes/statistics/yearly/:action/:activity
   def yearlyStatistics(action: String, activity: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for yearly statistics in $action/$activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val storage = connectivity.getStorage
 
       val result = for {
@@ -90,7 +90,7 @@ class ActivityController @Inject() (
   // year to date aggregation
   // route mapped to /api/athletes/statistics/ytd/:action/:activity
   def ytdStatistics(action: String, activity: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for ytd statistics in $action/$activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val now = LocalDate.now()
       val storage = connectivity.getStorage
       val result = for {
@@ -108,7 +108,7 @@ class ActivityController @Inject() (
   // all daily activity list for the last 12 months, shown in the calendar heatmap
   // route mapped to /api/athletes/statistics/daily/:action
   def dailyStatistics(action: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for all daily activities in $action")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val now = DateTime.now(DateTimeZone.UTC)
       val last12Month = now.minusMonths(12)
       val storage = connectivity.getStorage
@@ -133,7 +133,7 @@ class ActivityController @Inject() (
   // yearly histogram based on predefined ranges
   // route mapped to /api/athletes/statistics/histogram/:action/:activity
   def yearlyHistogram(action: String, activity: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for heatmap statistics in $action/$activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val result = for {
         account <- OptionT[Future, Account](Future(loggedIn))
         storage = connectivity.getStorage
@@ -151,7 +151,7 @@ class ActivityController @Inject() (
   // top 10 activities for distance and elevation
   // route mapped to /api/athletes/statistics/top/:action/:activity
   def top(action: String, activity: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"top 10 statistics in $action/$activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val result = for {
         account <- OptionT[Future, Account](Future(loggedIn))
         storage = connectivity.getStorage
@@ -163,7 +163,7 @@ class ActivityController @Inject() (
   // list of achievements
   // route mapped to /api/statistics/achievements/:activity
   def achievements(activity: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for achievements in $activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val storage = connectivity.getStorage.getAchievementStorage
       loggedIn
         .map { account =>
@@ -209,7 +209,7 @@ class ActivityController @Inject() (
   // climbing-focused 4-week summary and baseline for the selected activity type
   // route mapped to /api/athletes/statistics/climbing/:activity
   def climbing(activity: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for climbing insights in $activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val storage = connectivity.getStorage
       val result = for {
         account <- OptionT[Future, Account](Future(loggedIn))
@@ -225,7 +225,7 @@ class ActivityController @Inject() (
   // AI generated performance summary based on the most recent activities
   // route mapped to /api/athletes/statistics/performance
   def performance(): Action[AnyContent] =
-    TimedAuthAsyncAction("query for ai performance summary")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val result = for {
         account <- OptionT[Future, Account](Future(loggedIn))
         summary <- OptionT.liftF(athletePerformanceService.getPerformance(account))
@@ -240,7 +240,7 @@ class ActivityController @Inject() (
   // retrieves the activity with the given id
   // route mapped to /api/activities/last
   def last(): Action[AnyContent] =
-    TimedAuthAsyncAction("query for last activity")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val resultET = for {
         account <- EitherT[Future, Status, Account](Future(loggedIn.toRight(Forbidden)))
         activity <- EitherT[Future, Status, Activity](connectivity.getStorage.getLastActivity(account.athleteId).map(_.toRight(NotFound)))
@@ -255,7 +255,7 @@ class ActivityController @Inject() (
   // retrieves the activity with the given id
   // route mapped to /api/activities/:id
   def activity(id: Long): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for activity $id")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val resultET = for {
         account <- EitherT[Future, Status, Account](Future(loggedIn.toRight(Forbidden)))
         activity <- EitherT[Future, Status, Activity](
@@ -272,7 +272,7 @@ class ActivityController @Inject() (
   // retrieves the route geometry with backend cache and Strava fallback
   // route mapped to /api/activities/:id/route
   def route(id: Long): Action[AnyContent] =
-    TimedAuthAsyncAction(s"query for activity route $id")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val resultET = for {
         account <- EitherT[Future, Status, Account](Future(loggedIn.toRight(Forbidden)))
         route <- EitherT[Future, Status, ActivityRoute](activityRouteService.routeFor(account, id).map(_.toRight(NotFound)))
@@ -315,7 +315,7 @@ class ActivityController @Inject() (
   // suggestions when searching, workaround until elastic access, use the storage directly
   // route mapped to /api/activities/suggest
   def suggest(query: String): Action[AnyContent] =
-    TimedAuthAsyncAction(s"suggest for $query")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       logger.debug(s"suggesting for $query")
       val storage = connectivity.getStorage
       val suggestionsTF = for {
@@ -335,7 +335,7 @@ class ActivityController @Inject() (
   // word cloud titles and descriptions with occurrences
   // route mapped to /api/activities/wordcloud
   def wordcloud(): Action[AnyContent] =
-    TimedAuthAsyncAction("wordcloud")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val storage = connectivity.getStorage
       val wordsTF = for {
         account <- OptionT[Future, Account](Future(loggedIn))
@@ -360,7 +360,7 @@ class ActivityController @Inject() (
   // refreshes the activities for an athlete, called from FE as part of the API
   // route mapped to /api/activities/refresh
   def refresh(): Action[AnyContent] =
-    TimedAuthAsyncAction("refresh activities")(parse.default) { implicit request =>
+    AuthAsyncAction(parse.default) { implicit request =>
       val resultTF = for {
         account <- OptionT[Future, Account](Future(loggedIn))
         now = DateTime.now()

@@ -43,22 +43,20 @@ class StravaController @Inject() (val connectivity: ConnectivitySettings, val ca
   protected val authenticator: StravaAuthenticator = new StravaAuthenticator(connectivity)
 
   // called from Play Framework FE web-app ONLY
-  def login(): Action[AnyContent] = timed("LOGIN") {
-    Action { implicit request =>
-      logger.info(s"LOGIN started...")
-      loggedIn(using request) match {
-        case Some(_) =>
-          // already logged in
-          Redirect(controllers.routes.WebController.index)
-        case None =>
-          // authorize
-          // - state is use to validate redirect from the OAuth provider with a unique identifier
-          val host = request.host
-          val state = UUID.randomUUID().toString
-          Redirect(authenticator.getAuthorizationUrl(host, state)).withSession(
-            request.session + (OAuth2StateKey -> state)
-          )
-      }
+  def login(): Action[AnyContent] = Action { implicit request =>
+    logger.info(s"LOGIN started...")
+    loggedIn(using request) match {
+      case Some(_) =>
+        // already logged in
+        Redirect(controllers.routes.WebController.index)
+      case None =>
+        // authorize
+        // - state is use to validate redirect from the OAuth provider with a unique identifier
+        val host = request.host
+        val state = UUID.randomUUID().toString
+        Redirect(authenticator.getAuthorizationUrl(host, state)).withSession(
+          request.session + (OAuth2StateKey -> state)
+        )
     }
   }
 

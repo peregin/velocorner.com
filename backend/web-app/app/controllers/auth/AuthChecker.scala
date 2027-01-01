@@ -11,7 +11,7 @@ import play.api.mvc._
 import scala.concurrent.duration._
 import scala.concurrent.{ExecutionContext, Future}
 import scala.language.postfixOps
-import controllers.util.WebMetrics
+import com.typesafe.scalalogging.LazyLogging
 import play.api.libs.typedmap.TypedKey
 import velocorner.api.Account
 
@@ -26,7 +26,7 @@ object AuthChecker {
 // supports authentication based on:
 // - session cookie
 // - JWT headers
-trait AuthChecker extends BaseController with WebMetrics {
+trait AuthChecker extends BaseController with LazyLogging {
   val cache: SyncCacheApi
 
   val connectivity: ConnectivitySettings
@@ -67,9 +67,6 @@ trait AuthChecker extends BaseController with WebMetrics {
   }
 
   def AuthAsyncAction[B](p: BodyParser[B])(f: Request[B] => Future[Result]): Action[B] = new AuthActionBuilder(p).async(f)
-  def TimedAuthAsyncAction[B](text: String)(p: BodyParser[B])(f: Request[B] => Future[Result]): Action[B] = AuthAsyncAction(p)(
-    timedRequest(text)(f)
-  )
 
   def AuthAction[B](p: BodyParser[B])(f: Request[B] => Result): Action[B] = new AuthActionBuilder(p).apply(f)
 
