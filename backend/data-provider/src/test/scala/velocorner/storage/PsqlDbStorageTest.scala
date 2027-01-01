@@ -13,6 +13,7 @@ import velocorner.model.strava.Gear
 import velocorner.util.{FlywaySupport, JsonIo}
 
 import scala.compiletime.uninitialized
+import java.util.concurrent.CountDownLatch
 
 class PsqlDbStorageTest
     extends AnyFlatSpec
@@ -31,6 +32,25 @@ class PsqlDbStorageTest
 
   // will generate fixtures as well
   "activity storage" should behave like activityFragments(psqlStorage, activityFixtures)
+
+  it should "share only pending reads for the same athlete and activity type" in {
+    val release = new CountDownLatch(1)
+    // Hold the connection executor so the first read stays pending.
+    val executor = psqlStorage.connectExecutor
+    for (_ <- 1 to psqlStorage.dataSource.getMaximumPoolSize) executor.execute(() => release.await())
+    val first = try {
+      val ride = psqlStorage.listAllActivities(432909, "Ride")
+      psqlStorage.listAllActivities(432909, "Ride") must be theSameInstanceAs ride
+      psqlStorage.listAllActivities(432909, "Hike") must not be theSameInstanceAs(ride)
+      psqlStorage.listAllActivities(1, "Ride") must not be theSameInstanceAs(ride)
+      ride
+    } finally release.countDown()
+
+    awaitOn(first) must have size 24
+    val next = psqlStorage.listAllActivities(432909, "Ride")
+    next must not be theSameInstanceAs(first)
+    awaitOn(next) must have size 24
+  }
 
   it should "list top 10 activities" in {
     val longestActivities = awaitOn(psqlStorage.listTopActivities(432909, ActionType.Distance, "Ride", 10))

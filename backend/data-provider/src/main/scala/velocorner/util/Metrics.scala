@@ -10,7 +10,7 @@ import scala.concurrent.{ExecutionContext, Future}
 import mouse.all._
 
 object Metrics {
-  val formatter = new PeriodFormatterBuilder()
+  private val formatter = new PeriodFormatterBuilder()
     .appendDays()
     .appendSuffix(" day,", " days,")
     .appendSeparator(" ")
@@ -24,7 +24,7 @@ object Metrics {
     .appendSeparator(":")
     .appendSeconds()
     .minimumPrintedDigits(2)
-    .toFormatter()
+    .toFormatter
 
   def elapsedTimeText(durationInMillis: Long): String = formatter.print(new Period(durationInMillis).normalizedStandard())
 }

@@ -21,6 +21,7 @@ import velocorner.model.strava.Gear
 import velocorner.util.JsonIo
 
 import java.time.ZoneId
+import scala.collection.mutable
 import scala.reflect.ClassTag
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.{ExecutionContext, Future}
@@ -77,7 +78,10 @@ class PsqlDbStorage(dbUrl: String, dbUser: String, dbPassword: String, flywayLoc
   // to access it from the migration
   def toFuture[T](cio: ConnectionIO[T]): Future[T] = cio.transactToFuture
 
-  override def storeActivity(activities: Iterable[Activity]): Future[Unit] =
+  private val activityReads = mutable.Map.empty[(Long, String), Future[Iterable[Activity]]]
+
+  override def storeActivity(activities: Iterable[Activity]): Future[Unit] = {
+    val athleteIds = activities.iterator.map(_.athlete.id).toSet
     activities
       .map { a =>
         sql"""insert into activity (id, type, athlete_id, data)
@@ -89,6 +93,13 @@ class PsqlDbStorage(dbUrl: String, dbUser: String, dbPassword: String, flywayLoc
       .traverse(identity)
       .void
       .transactToFuture
+      .map { _ =>
+        // After a save, detach pending reads for all types because an activity can change type.
+        activityReads.synchronized {
+          activityReads.filterInPlace((key, _) => !athleteIds.contains(key._1))
+        }
+      }
+  }
 
   override def listActivityTypes(athleteId: Long): Future[Iterable[String]] =
     sql"""select type as name, count(*) as counter from activity
@@ -106,10 +117,23 @@ class PsqlDbStorage(dbUrl: String, dbUser: String, dbPassword: String, flywayLoc
   override def listAllActivities(
       athleteId: Long,
       activityType: String
-  ): Future[Iterable[Activity]] =
-    sql"""select data from activity
-         |where athlete_id = $athleteId and type = $activityType
-         |""".stripMargin.query[Activity].to[List].transactToFuture
+  ): Future[Iterable[Activity]] = activityReads.synchronized {
+    // Concurrent statistics requests for the same athlete and type share one query and JSON decode.
+    val key = (athleteId, activityType)
+    activityReads.get(key).filterNot(_.isCompleted).getOrElse {
+      val read = sql"""select data from activity
+                      |where athlete_id = $athleteId and type = $activityType
+                      |""".stripMargin.query[Activity].to[List].transactToFuture
+      activityReads(key) = read
+      read.onComplete { _ =>
+        activityReads.synchronized {
+          // Only remove this read because a refresh may have started a newer one for the same key.
+          if (activityReads.get(key).contains(read)) activityReads.remove(key)
+        }
+      }
+      read
+    }
+  }
 
   override def listYtdActivities(athleteId: Long, activityType: String, year: Int): Future[Iterable[Activity]] =
     sql"""select data from activity
