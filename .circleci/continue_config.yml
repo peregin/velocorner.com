@@ -32,7 +32,7 @@ executors:
       - image: cimg/node:26.15.1
   ci-min:
     docker:
-      - image: cimg/base:2026.11
+      - image: cimg/base:2027.01
 
 commands:
   trust_github_host_key:
